@@ -4,6 +4,7 @@
   "description": "Sistema de controle de Estoque de matérias, entradas, saídas e transições para o Consorcio VP Universaliza.",
   "main": "index.js",
   "scripts": {
+    "start": "node server.js",
     "server": "json-server vp_db.json --port 3000"
   },
   "repository": {
