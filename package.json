@@ -1,0 +1,24 @@
+{
+  "name": "vp-inventory---backend",
+  "version": "1.0.0",
+  "description": "Sistema de controle de Estoque de matérias, entradas, saídas e transições para o Consorcio VP Universaliza.",
+  "main": "index.js",
+  "scripts": {
+    "server": "json-server vp_db.json --port 3000"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gadyelbertini/VP-Inventory---backend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/gadyelbertini/VP-Inventory---backend/issues"
+  },
+  "homepage": "https://github.com/gadyelbertini/VP-Inventory---backend#readme",
+  "dependencies": {
+    "json-server": "^1.0.0-beta.15"
+  }
+}
