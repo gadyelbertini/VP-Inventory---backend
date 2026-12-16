@@ -1,44 +1,88 @@
+const fs = require('fs');
+const path = require('path');
 const jsonServer = require('json-server');
 
-const server = jsonServer.create();
-const router = jsonServer.router('vp_db.json');
-const middlewares = jsonServer.defaults();
+const { GITHUB_TOKEN, GITHUB_USER, GITHUB_REPO } = process.env;
+const BRANCH = process.env.GITHUB_BRANCH || 'dados';
+const PORT = process.env.PORT || 8080;
+const DB_FILE = path.join(__dirname, 'vp_db.json');
+const API = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/vp_db.json`;
+const SYNC = Boolean(GITHUB_TOKEN && GITHUB_USER && GITHUB_REPO);
 
-const port = process.env.PORT || 8080;
-
-server.use(middlewares);
-
-const { exec } = require("child_process");
-
-server.use((req, res, next) => {
-  res.on("finish", () => {
-    if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
-
-      console.log("Executando backup...");
-
-	  exec("node backup.js", (err, stdout, stderr) => {
-		console.log("STDOUT:", stdout);
-		console.log("STDERR:", stderr);
-
-		if (err) {
-			console.error("Erro:", err);
-		}
-		});
-    //   exec("node backup.js", (err, stdout, stderr) => {
-    //     if (err) {
-    //       console.error("Erro no backup:", err);
-    //       return;
-    //     }
-
-    //     console.log(stdout);
-    //   });
-    }
+async function github(url, options = {}) {
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+    },
+    signal: AbortSignal.timeout(15000),
   });
+  if (!res.ok) throw new Error(`GitHub respondeu ${res.status}`);
+  return res.json();
+}
 
-  next();
+const getRemote = () => github(`${API}?ref=${BRANCH}`);
+
+let pending = false;
+let saving = null;
+
+async function push() {
+  while (pending) {
+    pending = false;
+    try {
+      const { sha } = await getRemote();
+      await github(API, {
+        method: 'PUT',
+        body: JSON.stringify({
+          message: `Backup ${new Date().toISOString()}`,
+          content: fs.readFileSync(DB_FILE).toString('base64'),
+          branch: BRANCH,
+          sha,
+        }),
+      });
+      console.log('Backup enviado');
+    } catch (err) {
+      console.error('Falha no backup:', err.message);
+    }
+  }
+  saving = null;
+}
+
+function backup() {
+  pending = true;
+  if (!saving) saving = push();
+}
+
+async function start() {
+  if (SYNC) {
+    // Se falhar, o servidor não sobe: evita sobrescrever o backup com dados antigos
+    const { content } = await getRemote();
+    fs.writeFileSync(DB_FILE, Buffer.from(content, 'base64'));
+    console.log(`Banco carregado da branch ${BRANCH}`);
+  } else {
+    console.warn('Variáveis do GitHub ausentes: backup desativado');
+  }
+
+  const server = jsonServer.create();
+  server.use(jsonServer.defaults());
+  server.use((req, res, next) => {
+    res.on('finish', () => {
+      const changed = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+      if (SYNC && changed && res.statusCode < 300) backup();
+    });
+    next();
+  });
+  server.use(jsonServer.router(DB_FILE));
+  server.listen(PORT, () => console.log(`JSON Server na porta ${PORT}`));
+}
+
+process.on('SIGTERM', async () => {
+  await saving;
+  process.exit(0);
 });
 
-server.use(router);
-server.listen(port, ()=>{
-	console.log(`JSON Server is running in ${port}`);
+start().catch((err) => {
+  console.error('Erro ao iniciar:', err.message);
+  process.exit(1);
 });
