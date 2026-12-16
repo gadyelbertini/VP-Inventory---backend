@@ -11,9 +11,9 @@
       "local-destino": "Santa Clara D'Oeste",
       "materiais": [
         {
-            "id": 1,
-            "quantidade": 25,
-            "valor": 9000
+          "id": 1,
+          "quantidade": 25,
+          "valor": 9000
         }
       ]
     },
@@ -28,8 +28,8 @@
       "local-destino": "Santa Clara D'Oeste",
       "materiais": [
         {
-            "id": 1,
-            "quantidade": 25
+          "id": 1,
+          "quantidade": 25
         }
       ]
     },
@@ -602,6 +602,9 @@
     {
       "id": 57,
       "material": "Tubo PVC Soldavel DN 110mm"
+    },
+    {
+      "id": 2000
     }
   ]
 }
