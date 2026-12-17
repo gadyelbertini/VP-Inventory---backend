@@ -414,7 +414,7 @@
       "local-entrada": "Jales",
       "local-destino": "Indefinido",
       "total-nota": null,
-      "confere": false,
+      "confere": true,
       "materiais": [],
       "anexo": {
         "nome": "34249.pdf",
