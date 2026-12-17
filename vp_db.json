@@ -400,6 +400,18 @@
           "quantidade": 1
         }
       ]
+    },
+    {
+      "id": 11,
+      "numero": "34249",
+      "data-entrada": "2026-11-24",
+      "fornecedor": "Afer",
+      "Remetente": "Consorcio",
+      "local-entrada": "Jales",
+      "local-destino": "Indefinido",
+      "total-nota": null,
+      "confere": false,
+      "materiais": []
     }
   ],
   "materiais": [
