@@ -80,7 +80,20 @@ async function start() {
     });
     next();
   });
-  server.use(jsonServer.router(DB_FILE));
+  const router = jsonServer.router(DB_FILE);
+
+  // Lista leve: troca textos muito grandes (anexos em base64, por exemplo) por um aviso
+  const limpar = v => {
+    if (typeof v === 'string') return v.length > 1000 ? '[conteúdo grande omitido]' : v;
+    if (Array.isArray(v)) return v.map(limpar);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpar(x)]));
+    return v;
+  };
+  server.get('/resumo-entradas', (req, res) => {
+    res.json(limpar(router.db.get('entradas').value()));
+  });
+
+  server.use(router);
   server.listen(PORT, () => console.log(`JSON Server na porta ${PORT}`));
 }
 
