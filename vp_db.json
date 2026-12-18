@@ -173,23 +173,6 @@
       ]
     },
     {
-      "id": 8,
-      "numero": "41360",
-      "fornecedor": "Hidrotam",
-      "Remetente": "Consorcio VP Universaliza",
-      "confere": true,
-      "data-entrada": "2026-11-25",
-      "local-entrada": "Jales",
-      "local-destino": "Indefinido",
-      "materiais": [
-        {
-          "id": 12,
-          "quantidade": 2
-        }
-      ],
-      "total-nota": null
-    },
-    {
       "id": 11,
       "numero": "34249",
       "data-entrada": "2026-11-24",
