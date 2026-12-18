@@ -16,30 +16,13 @@ async function github(url, options = {}) {
       Authorization: `Bearer ${GITHUB_TOKEN}`,
       Accept: 'application/vnd.github+json',
     },
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(90000),
   });
   if (!res.ok) throw new Error(`GitHub respondeu ${res.status}`);
   return res.json();
 }
 
 const getRemote = () => github(`${API}?ref=${BRANCH}`);
-
-async function baixarBanco() {
-  const res = await fetch(`${API}?ref=${BRANCH}`, {
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      // Formato bruto: necessário para arquivos acima de 1 MB
-      Accept: 'application/vnd.github.raw+json',
-    },
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!res.ok) throw new Error(`GitHub respondeu ${res.status}`);
-
-  const texto = await res.text();
-  const db = JSON.parse(texto); // falha se vier vazio ou cortado
-  if (!db.entradas || !db.materiais) throw new Error('Backup incompleto');
-  fs.writeFileSync(DB_FILE, texto);
-}
 
 let pending = false;
 let saving = null;
@@ -74,7 +57,15 @@ function backup() {
 async function start() {
   if (SYNC) {
     // Se falhar, o servidor não sobe: evita sobrescrever o backup com dados antigos
-    await baixarBanco();
+    // A resposta "raw" funciona para arquivos grandes (a normal vem vazia acima de 1 MB)
+    const res = await fetch(`${API}?ref=${BRANCH}`, {
+      headers: { Authorization: `Bearer ${GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw+json' },
+      signal: AbortSignal.timeout(90000),
+    });
+    if (!res.ok) throw new Error(`GitHub respondeu ${res.status}`);
+    const dados = Buffer.from(await res.arrayBuffer());
+    JSON.parse(dados.toString('utf8')); // não sobe com arquivo inválido
+    fs.writeFileSync(DB_FILE, dados);
     console.log(`Banco carregado da branch ${BRANCH}`);
   } else {
     console.warn('Variáveis do GitHub ausentes: backup desativado');
