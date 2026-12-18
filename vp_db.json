@@ -141,38 +141,6 @@
       "total-nota": null
     },
     {
-      "id": 6,
-      "numero": "41356",
-      "fornecedor": "Hidrotam",
-      "Remetente": "Consorcio VP Universaliza",
-      "confere": true,
-      "data-entrada": "2026-11-25",
-      "local-entrada": "Jales",
-      "local-destino": "Rubineia",
-      "materiais": [
-        {
-          "id": 12,
-          "quantidade": 10
-        }
-      ]
-    },
-    {
-      "id": 7,
-      "numero": "41358",
-      "fornecedor": "Hidrotam",
-      "Remetente": "Consorcio VP Universaliza",
-      "confere": true,
-      "data-entrada": "2026-11-25",
-      "local-entrada": "Jales",
-      "local-destino": "Urania",
-      "materiais": [
-        {
-          "id": 13,
-          "quantidade": 2.5
-        }
-      ]
-    },
-    {
       "id": 11,
       "numero": "34249",
       "data-entrada": "2026-11-24",
